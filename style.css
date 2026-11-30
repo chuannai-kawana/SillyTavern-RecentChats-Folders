@@ -1,23 +1,36 @@
-/* Scoped to the native SillyTavern welcome screen. */
-.welcomePanel .rcf-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 12px; color:var(--SmartThemeBodyColor,#ddd); font-size:0.87em; }
-.welcomePanel .rcf-toggle { border:1px solid var(--SmartThemeBorderColor,#777); border-radius:999px; background:var(--SmartThemeBlurTintColor,#272727); color:var(--SmartThemeBodyColor,#ddd); padding:7px 11px; cursor:pointer; font:inherit; }
+/* Recent Chats Folders 1.1.0 — theme-aware, narrow-screen friendly */
+.welcomePanel .rcf-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:8px 0 12px; color:var(--SmartThemeBodyColor,#ddd); font-size:.87em; }
+.welcomePanel .rcf-toolbar-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+.welcomePanel .rcf-action,.welcomePanel .rcf-icon-action { cursor:pointer; color:var(--SmartThemeBodyColor,#ddd); background:var(--SmartThemeBlurTintColor,#272727); border:1px solid var(--SmartThemeBorderColor,#777); border-radius:9px; font:inherit; }
+.welcomePanel .rcf-action { padding:7px 10px; }
+.welcomePanel .rcf-action[hidden] { display:none!important; }
 .welcomePanel .rcf-folder { margin:0 0 9px; min-width:0; border:1px solid var(--SmartThemeBorderColor,#555); border-radius:11px; overflow:hidden; background:var(--SmartThemeBlurTintColor,#242424); }
-.welcomePanel .rcf-folder-header { appearance:none; display:flex; align-items:center; gap:11px; width:100%; text-align:left; padding:11px 12px; color:var(--SmartThemeBodyColor,#eee); background:transparent; border:0; cursor:pointer; font:inherit; }
+.welcomePanel .rcf-collection { border-left:3px solid var(--SmartThemeQuoteColor,#7f9fcc); }
+.welcomePanel .rcf-folder-line { display:flex; align-items:center; min-width:0; padding-right:6px; }
+.welcomePanel .rcf-folder-header { display:flex; align-items:center; gap:10px; min-width:0; flex:1; text-align:left; padding:11px 10px; color:var(--SmartThemeBodyColor,#eee); background:transparent; border:0; cursor:pointer; font:inherit; }
 .welcomePanel .rcf-folder-header:hover { background:rgba(127,127,127,.12); }
-.welcomePanel .rcf-avatar,.welcomePanel .rcf-fallback-avatar { width:42px; height:42px; border-radius:8px; flex:none; object-fit:cover; }
+.welcomePanel .rcf-avatar,.welcomePanel .rcf-fallback-avatar { width:40px; height:40px; border-radius:8px; flex:none; object-fit:cover; }
 .welcomePanel .rcf-fallback-avatar { display:grid; place-items:center; font-size:23px; }
 .welcomePanel .rcf-labels { min-width:0; display:flex; flex:1; flex-direction:column; gap:4px; }
 .welcomePanel .rcf-name { font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .welcomePanel .rcf-subtitle { opacity:.7; font-size:.8em; }
-.welcomePanel .rcf-pin { opacity:.75; font-size:.85em; }
 .welcomePanel .rcf-arrow { opacity:.8; transition:transform .18s; }
 .welcomePanel .rcf-folder-header[aria-expanded="true"] .rcf-arrow { transform:rotate(180deg); }
+.welcomePanel .rcf-icon-action { flex:none; min-width:28px; height:30px; padding:1px 6px; font-size:18px; }
+.welcomePanel .rcf-assignment { flex:none; max-width:min(32%, 145px); min-width:74px; padding:5px 4px; font:inherit; font-size:.79em; border-radius:8px; color:var(--SmartThemeBodyColor,#ddd); background:var(--SmartThemeBlurTintColor,#222); border:1px solid var(--SmartThemeBorderColor,#666); }
 .welcomePanel .rcf-folder-body { padding:0 6px 6px; }
 .welcomePanel .rcf-folder-body[hidden] { display:none!important; }
 .welcomePanel .rcf-folder-body > .recentChat { margin-bottom:6px; }
+.welcomePanel .rcf-collection-body { padding:5px 7px 5px 12px; }
+.welcomePanel .rcf-collection-body > .rcf-character-folder { margin:0 0 6px; }
+.welcomePanel .rcf-empty { padding:10px; opacity:.7; font-size:.85em; margin:0; }
 @media(max-width:600px) {
-  .welcomePanel .rcf-folder-header { padding:10px; gap:9px; }
-  .welcomePanel .rcf-avatar,.welcomePanel .rcf-fallback-avatar { width:38px; height:38px; }
-  .welcomePanel .rcf-folder-body { padding:0 4px 4px; }
-  .welcomePanel .rcf-toggle { font-size:12px; }
+ .welcomePanel .rcf-toolbar { align-items:flex-start; font-size:.82em; }
+ .welcomePanel .rcf-folder-header { padding:9px 6px; gap:6px; }
+ .welcomePanel .rcf-avatar,.welcomePanel .rcf-fallback-avatar { width:34px; height:34px; }
+ .welcomePanel .rcf-folder-line { padding-right:3px; }
+ .welcomePanel .rcf-assignment { min-width:68px; max-width:34%; font-size:11px; }
+ .welcomePanel .rcf-folder-body { padding:0 3px 4px; }
+ .welcomePanel .rcf-collection-body { padding:4px 3px 4px 7px; }
+ .welcomePanel .rcf-name { font-size:.9em; }
 }
