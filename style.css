@@ -1,0 +1,23 @@
+/* Scoped to the native SillyTavern welcome screen. */
+.welcomePanel .rcf-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 12px; color:var(--SmartThemeBodyColor,#ddd); font-size:0.87em; }
+.welcomePanel .rcf-toggle { border:1px solid var(--SmartThemeBorderColor,#777); border-radius:999px; background:var(--SmartThemeBlurTintColor,#272727); color:var(--SmartThemeBodyColor,#ddd); padding:7px 11px; cursor:pointer; font:inherit; }
+.welcomePanel .rcf-folder { margin:0 0 9px; min-width:0; border:1px solid var(--SmartThemeBorderColor,#555); border-radius:11px; overflow:hidden; background:var(--SmartThemeBlurTintColor,#242424); }
+.welcomePanel .rcf-folder-header { appearance:none; display:flex; align-items:center; gap:11px; width:100%; text-align:left; padding:11px 12px; color:var(--SmartThemeBodyColor,#eee); background:transparent; border:0; cursor:pointer; font:inherit; }
+.welcomePanel .rcf-folder-header:hover { background:rgba(127,127,127,.12); }
+.welcomePanel .rcf-avatar,.welcomePanel .rcf-fallback-avatar { width:42px; height:42px; border-radius:8px; flex:none; object-fit:cover; }
+.welcomePanel .rcf-fallback-avatar { display:grid; place-items:center; font-size:23px; }
+.welcomePanel .rcf-labels { min-width:0; display:flex; flex:1; flex-direction:column; gap:4px; }
+.welcomePanel .rcf-name { font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.welcomePanel .rcf-subtitle { opacity:.7; font-size:.8em; }
+.welcomePanel .rcf-pin { opacity:.75; font-size:.85em; }
+.welcomePanel .rcf-arrow { opacity:.8; transition:transform .18s; }
+.welcomePanel .rcf-folder-header[aria-expanded="true"] .rcf-arrow { transform:rotate(180deg); }
+.welcomePanel .rcf-folder-body { padding:0 6px 6px; }
+.welcomePanel .rcf-folder-body[hidden] { display:none!important; }
+.welcomePanel .rcf-folder-body > .recentChat { margin-bottom:6px; }
+@media(max-width:600px) {
+  .welcomePanel .rcf-folder-header { padding:10px; gap:9px; }
+  .welcomePanel .rcf-avatar,.welcomePanel .rcf-fallback-avatar { width:38px; height:38px; }
+  .welcomePanel .rcf-folder-body { padding:0 4px 4px; }
+  .welcomePanel .rcf-toggle { font-size:12px; }
+}
