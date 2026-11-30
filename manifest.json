@@ -1,10 +1,10 @@
 {
-  "display_name": "Recent Chats Folders | 首页按角色分组",
+  "display_name": "Recent Chats Folders | 首页角色与自定义分组",
   "loading_order": 100,
   "requires": [],
   "optional": [],
   "js": "index.js",
   "css": "style.css",
   "author": "ChatGPT",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
