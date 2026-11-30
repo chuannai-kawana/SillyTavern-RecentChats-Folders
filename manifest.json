@@ -1,10 +1,10 @@
 {
-  "display_name": "Recent Chats Folders | 原生极简分组",
+  "display_name": "聊天记录分类管理器",
   "loading_order": 100,
   "requires": [],
   "optional": [],
   "js": "index.js",
   "css": "style.css",
   "author": "ChatGPT",
-  "version": "1.2.0"
+  "version": "1.2.1"
 }
