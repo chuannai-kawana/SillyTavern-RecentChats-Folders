@@ -92,20 +92,24 @@
     }
     function toolbar() {
         const bar = node('div', P + '-toolbar');
-        bar.append(node('span', P + '-caption', '聊天记录 · 分类管理'));
-        const controls = node('div', P + '-toolbar-buttons');
-        const create = node('button', P + '-action ' + P + '-create', '＋ 新建分组');
+        const left = node('span', P + '-caption', '最近的聊天 · 分类');
+        const actions = node('div', P + '-toolbar-buttons');
+        const create = node('button', P + '-action ' + P + '-create', '📁＋');
         create.type = 'button';
+        create.title = '新建自定义分组';
+        create.setAttribute('aria-label', '新建自定义分组');
         create.addEventListener('click', addFolder);
-        const toggle = node('button', P + '-action ' + P + '-toggle');
+        const toggle = node('button', P + '-action ' + P + '-toggle', '☷');
         toggle.type = 'button';
+        toggle.title = '切换分组显示';
+        toggle.setAttribute('aria-label', '切换分组显示');
         toggle.addEventListener('click', () => {
             state.enabled = !state.enabled;
             localStorage.setItem(KEYS.enabled, String(state.enabled));
             schedule();
         });
-        controls.append(create, toggle);
-        bar.append(controls);
+        actions.append(create, toggle);
+        bar.append(left, actions);
         return bar;
     }
     function ensureToolbar(list) {
@@ -115,7 +119,8 @@
             list.before(bar);
         }
         const toggle = bar.querySelector('.' + P + '-toggle');
-        toggle.textContent = state.enabled ? '关闭分组' : '开启分组';
+        toggle.textContent = state.enabled ? '☷' : '☰';
+        toggle.title = state.enabled ? '显示原始聊天列表' : '开启角色分组';
         toggle.setAttribute('aria-pressed', String(state.enabled));
         bar.querySelector('.' + P + '-create').hidden = !state.enabled;
     }
@@ -143,75 +148,95 @@
             saveExpanded(key, expanded);
         });
     }
+    function menu(label, entries) {
+        const wrapper = node('details', P + '-menu');
+        const trigger = node('summary', P + '-menu-trigger', '···');
+        trigger.setAttribute('aria-label', label);
+        trigger.title = label;
+        const list = node('div', P + '-menu-list');
+        for (const entry of entries) {
+            const action = node('button', P + '-menu-item' + (entry.danger ? ' ' + P + '-danger' : ''), entry.label);
+            action.type = 'button';
+            action.addEventListener('click', event => {
+                event.stopPropagation();
+                wrapper.open = false;
+                entry.action();
+            });
+            list.append(action);
+        }
+        wrapper.append(trigger, list);
+        // Keep just one dropdown open; close on outside taps.
+        wrapper.addEventListener('toggle', () => {
+            if (!wrapper.open) return;
+            for (const other of document.querySelectorAll('.' + P + '-menu[open]')) {
+                if (other !== wrapper) other.open = false;
+            }
+        });
+        return wrapper;
+    }
     function characterFolder(key, cards) {
         const section = node('section', P + '-folder ' + P + '-character-folder');
-        const header = node('div', P + '-folder-line');
-        const button = node('button', P + '-folder-header');
-        button.type = 'button';
+        const line = node('div', P + '-folder-line');
+        const toggle = node('button', P + '-folder-header');
+        toggle.type = 'button';
         const img = cards[0].querySelector('.avatar img');
         if (img?.getAttribute('src')) {
             const photo = node('img', P + '-avatar');
             photo.src = img.getAttribute('src');
             photo.alt = '';
             photo.loading = 'lazy';
-            button.append(photo);
-        } else button.append(node('span', P + '-fallback-avatar', '📂'));
+            toggle.append(photo);
+        } else toggle.append(node('span', P + '-fallback-avatar', '◻'));
         const labels = node('span', P + '-labels');
         labels.append(node('span', P + '-name', characterTitle(cards[0])));
-        labels.append(node('span', P + '-subtitle', cards.length + ' 条已加载聊天'));
-        button.append(labels, node('span', P + '-arrow', '▾'));
-        const select = node('select', P + '-assignment');
-        select.setAttribute('aria-label', '选择角色「' + characterTitle(cards[0]) + '」所属分组');
-        select.title = '移动角色到自定义分组';
-        const auto = node('option', '', '自动分类');
-        auto.value = '';
-        select.append(auto);
+        labels.append(node('span', P + '-subtitle', cards.length + ' 条聊天'));
+        toggle.append(labels, node('span', P + '-arrow', '›'));
+        const options = [{
+            label: '自动分类',
+            action: () => {
+                delete state.assignments[key];
+                persist();
+                schedule();
+            }
+        }];
         for (const collection of state.collections) {
-            const opt = node('option', '', collection.name);
-            opt.value = collection.id;
-            select.append(opt);
+            options.push({
+                label: '移至 · ' + collection.name,
+                action: () => {
+                    state.assignments[key] = collection.id;
+                    state.open.add(collection.id);
+                    persist();
+                    schedule();
+                }
+            });
         }
-        select.value = state.collections.some(v => v.id === state.assignments[key]) ? state.assignments[key] : '';
-        select.addEventListener('change', () => {
-            if (select.value) state.assignments[key] = select.value;
-            else delete state.assignments[key];
-            if (select.value) state.open.add(select.value);
-            persist();
-            schedule();
-        });
         const body = node('div', P + '-folder-body');
         for (const card of cards) body.append(card);
-        toggleBody(button, body, key);
-        header.append(button, select);
-        section.append(header, body);
+        toggleBody(toggle, body, key);
+        line.append(toggle, menu('移动角色到分组', options));
+        section.append(line, body);
         return section;
     }
     function collectionFolder(collection, members) {
         const section = node('section', P + '-folder ' + P + '-collection');
-        const header = node('div', P + '-folder-line');
+        const line = node('div', P + '-folder-line');
         const toggle = node('button', P + '-folder-header');
         toggle.type = 'button';
-        toggle.append(node('span', P + '-fallback-avatar', '🗂️'));
+        toggle.append(node('span', P + '-folder-icon', '▰'));
         const labels = node('span', P + '-labels');
         labels.append(node('span', P + '-name', collection.name));
         labels.append(node('span', P + '-subtitle', members.length + ' 个角色'));
-        toggle.append(labels, node('span', P + '-arrow', '▾'));
-        const edit = node('button', P + '-icon-action', '✎');
-        edit.type = 'button';
-        edit.title = '重命名分组';
-        edit.setAttribute('aria-label', '重命名分组 ' + collection.name);
-        edit.addEventListener('click', () => renameFolder(collection));
-        const remove = node('button', P + '-icon-action', '×');
-        remove.type = 'button';
-        remove.title = '删除这个分组（不会删除聊天）';
-        remove.setAttribute('aria-label', '删除分组 ' + collection.name);
-        remove.addEventListener('click', () => deleteFolder(collection));
+        toggle.append(labels, node('span', P + '-arrow', '›'));
+        const options = [
+            { label: '重命名分组', action: () => renameFolder(collection) },
+            { label: '删除分组', danger: true, action: () => deleteFolder(collection) }
+        ];
         const body = node('div', P + '-folder-body ' + P + '-collection-body');
-        if (!members.length) body.append(node('p', P + '-empty', '暂无角色。可通过角色右侧的「自动分类」下拉框移入这里。'));
+        if (!members.length) body.append(node('p', P + '-empty', '暂无角色 · 点击角色右侧 ··· 移动到这里'));
         for (const [key, cards] of members) body.append(characterFolder(key, cards));
         toggleBody(toggle, body, collection.id);
-        header.append(toggle, edit, remove);
-        section.append(header, body);
+        line.append(toggle, menu('管理分组 ' + collection.name, options));
+        section.append(line, body);
         return section;
     }
     function render(list) {
@@ -245,6 +270,7 @@
             if (before) list.insertBefore(item, before); else list.append(item);
         };
         for (const collection of state.collections) insert(collectionFolder(collection, customMembers.get(collection.id)));
+        if (automatic.length && state.collections.length) insert(node('div', P + '-auto-heading', '自动分类'));
         for (const [key, members] of automatic) insert(characterFolder(key, members));
     }
     function update() {
