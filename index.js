@@ -1,5 +1,5 @@
 /**
- * Recent Chats Folders 1.1.0
+ * Recent Chats Folders 1.3.0
  * Groups native welcome-screen chat cards by character and optional user-created collections.
  * No chat-file reads/writes; custom settings are kept only in this browser's localStorage.
  */
@@ -174,6 +174,39 @@
         });
         return wrapper;
     }
+    let startingChat = false;
+    async function startChat(avatar, title, button) {
+        if (startingChat) return;
+        startingChat = true;
+        button.disabled = true;
+        try {
+            if (!window.confirm('和「' + title + '」开始新聊天？\n所有旧聊天都会保留。')) return;
+            const st = await import('/script.js');
+            const context = () => window.SillyTavern.getContext();
+            const matches = st.characters.filter(c => c?.avatar === avatar);
+            if (matches.length !== 1 || typeof st.doNewChat !== 'function' ||
+                typeof st.selectCharacterById !== 'function' || !window.SillyTavern?.getContext) {
+                throw new Error('无法确认角色或酒馆版本不支持，请刷新后重试。');
+            }
+            const id = st.characters.indexOf(matches[0]);
+            const busy = () => st.isGenerating?.() || st.is_send_press;
+            if (busy()) throw new Error('请等待当前生成结束。');
+            await st.selectCharacterById(id, { switchMenu: false });
+            const ctx = context();
+            if (busy() || ctx.groupId || String(ctx.characterId) !== String(id) ||
+                st.characters[id]?.avatar !== avatar) {
+                throw new Error('未能切换到指定角色，已停止新建。');
+            }
+            await st.doNewChat({ deleteCurrentChat: false });
+        } catch (error) {
+            console.error('[Recent Chats Folders]', error);
+            window.alert('开始新聊天时遇到问题，请检查当前会话。\n' + error.message);
+        } finally {
+            button.disabled = false;
+            startingChat = false;
+        }
+    }
+
     function characterFolder(key, cards) {
         const section = node('section', P + '-folder ' + P + '-character-folder');
         const line = node('div', P + '-folder-line');
@@ -213,7 +246,21 @@
         const body = node('div', P + '-folder-body');
         for (const card of cards) body.append(card);
         toggleBody(toggle, body, key);
-        line.append(toggle, menu('移动角色到分组', options));
+        line.append(toggle);
+        if (key.startsWith('avatar:')) {
+            const title = characterTitle(cards[0]);
+            const create = node('button', P + '-action', '＋ 新聊天');
+            create.type = 'button';
+            create.style.cssText = 'white-space:nowrap;flex:none;font-size:.85em;min-height:38px';
+            create.title = '和「' + title + '」开始新聊天，保留旧记录';
+            create.setAttribute('aria-label', create.title);
+            create.addEventListener('click', event => {
+                event.stopPropagation();
+                void startChat(key.slice(7), title, create);
+            });
+            line.append(create);
+        }
+        line.append(menu('移动角色到分组', options));
         section.append(line, body);
         return section;
     }
